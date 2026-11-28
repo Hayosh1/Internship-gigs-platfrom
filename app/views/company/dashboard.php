@@ -21,6 +21,7 @@
                     <th>Type</th>
                     <th>Budget</th>
                     <th>Status</th>
+                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -30,6 +31,9 @@
                         <td><?= htmlspecialchars($post['gig_type']) ?></td>
                         <td><?= htmlspecialchars($post['budget']) ?></td>
                         <td><?= htmlspecialchars($post['status']) ?></td>
+                                                <td>
+                            <a href="<?= BASE_URL ?>index.php?url=company/proposals/<?= $post['id'] ?>" class="btn btn-sm btn-outline-primary">View proposals</a>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>

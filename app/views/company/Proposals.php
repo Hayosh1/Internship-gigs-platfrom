@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Proposals</title>
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
+</head>
+<body class="container mt-4">
+    <a href="<?= BASE_URL ?>index.php?url=company">&larr; Back to dashboard</a>
+
+    <h2 class="mt-3">Proposals for: <?= htmlspecialchars($post['title']) ?></h2>
+    <p>Post status: <strong><?= htmlspecialchars($post['status']) ?></strong></p>
+
+    <?php if (empty($proposals)): ?>
+        <p>No proposals yet.</p>
+    <?php else: ?>
+        <?php foreach ($proposals as $p): ?>
+            <div class="card mb-3">
+                <div class="card-body">
+                    <h5><?= htmlspecialchars($p['first_name'] . ' ' . $p['last_name']) ?></h5>
+                    <p class="text-muted"><?= htmlspecialchars($p['email']) ?></p>
+                    <p><?= htmlspecialchars($p['message']) ?></p>
+                    <p>Status: <strong><?= htmlspecialchars($p['status']) ?></strong></p>
+
+                    <?php if ($p['status'] === 'pending' && $post['status'] === 'approved'): ?>
+                        <form method="POST" action="<?= BASE_URL ?>index.php?url=company/accept/<?= $p['id'] ?>" class="d-inline">
+                            <button type="submit" class="btn btn-success">Accept</button>
+                        </form>
+                        <form method="POST" action="<?= BASE_URL ?>index.php?url=company/reject/<?= $p['id'] ?>" class="d-inline">
+                            <button type="submit" class="btn btn-danger">Reject</button>
+                        </form>
+                    <?php endif; ?>
+                </div>
+            </div>
+        <?php endforeach; ?>
+    <?php endif; ?>
+</body>
+</html>    

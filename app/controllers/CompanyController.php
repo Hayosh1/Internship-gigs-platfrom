@@ -1,6 +1,7 @@
 <?php
 require_once "../app/models/User.php";
 require_once "../app/models/Post.php";
+require_once "../app/models/Proposal.php";
 
 class CompanyController extends Controller
 {
@@ -68,6 +69,73 @@ class CompanyController extends Controller
         $postModel->create($companyId, $title, $gigType, (float)$budget, $description);
 
         header("Location: " . BASE_URL . "index.php?url=company");
+        exit;
+    }
+        // Shows the proposals of one post
+    public function proposals($postId = 0)
+    {
+        $companyId = 2; // temporary: TechCo
+
+        $post = (new Post())->getById((int)$postId);
+
+        // A company may only see proposals of its own posts
+        if (!$post || $post['company_id'] != $companyId) {
+            die("Post not found.");
+        }
+
+        $proposals = (new Proposal())->getByPost($post['id']);
+
+        $this->view("company/proposals", ['post' => $post, 'proposals' => $proposals]);
+    }
+
+    // Accept: proposal becomes accepted and the post is closed
+    public function accept($proposalId = 0)
+    {
+        $companyId = 2; // temporary: TechCo
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            die("Invalid request.");
+        }
+
+        $proposalModel = new Proposal();
+        $postModel = new Post();
+
+        $proposal = $proposalModel->getById((int)$proposalId);
+        $post = $proposal ? $postModel->getById($proposal['post_id']) : null;
+
+        if (!$post || $post['company_id'] != $companyId) {
+            die("Proposal not found.");
+        }
+
+        $proposalModel->updateStatus($proposal['id'], 'accepted');
+        $postModel->close($post['id']);
+
+        header("Location: " . BASE_URL . "index.php?url=company");
+        exit;
+    }
+
+    // Reject: only the proposal changes
+    public function reject($proposalId = 0)
+    {
+        $companyId = 2; // temporary: TechCo
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            die("Invalid request.");
+        }
+
+        $proposalModel = new Proposal();
+        $postModel = new Post();
+
+        $proposal = $proposalModel->getById((int)$proposalId);
+        $post = $proposal ? $postModel->getById($proposal['post_id']) : null;
+
+        if (!$post || $post['company_id'] != $companyId) {
+            die("Proposal not found.");
+        }
+
+        $proposalModel->updateStatus($proposal['id'], 'rejected');
+
+        header("Location: " . BASE_URL . "index.php?url=company/proposals/" . $post['id']);
         exit;
     }
 }
