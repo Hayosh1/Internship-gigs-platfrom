@@ -138,4 +138,87 @@ class CompanyController extends Controller
         header("Location: " . BASE_URL . "index.php?url=company/proposals/" . $post['id']);
         exit;
     }
+        // Shows the form filled with the post's current data
+    public function edit($postId = 0)
+    {
+        $companyId = 2; // temporary: TechCo
+
+        $post = (new Post())->getById((int)$postId);
+        if (!$post || $post['company_id'] != $companyId) {
+            die("Post not found.");
+        }
+
+        $this->view("company/edit_post", ['post' => $post, 'errors' => []]);
+    }
+
+    // Saves the changes
+    public function update($postId = 0)
+    {
+        $companyId = 2; // temporary: TechCo
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            die("Invalid request.");
+        }
+
+        $postModel = new Post();
+        $post = $postModel->getById((int)$postId);
+        if (!$post || $post['company_id'] != $companyId) {
+            die("Post not found.");
+        }
+
+        $title       = trim($_POST['title'] ?? '');
+        $gigType     = $_POST['gig_type'] ?? '';
+        $budget      = $_POST['budget'] ?? '';
+        $description = trim($_POST['description'] ?? '');
+
+        $errors = [];
+        if ($title === '') {
+            $errors[] = "Title is required.";
+        }
+        if (!in_array($gigType, ['fixed', 'hourly'])) {
+            $errors[] = "Choose a gig type.";
+        }
+        if (!is_numeric($budget) || $budget <= 0) {
+            $errors[] = "Budget must be a number greater than 0.";
+        }
+        if ($description === '') {
+            $errors[] = "Description is required.";
+        }
+
+        if (!empty($errors)) {
+            // show the form again with what the user typed
+            $post['title']       = $title;
+            $post['gig_type']    = $gigType;
+            $post['budget']      = $budget;
+            $post['description'] = $description;
+            $this->view("company/edit_post", ['post' => $post, 'errors' => $errors]);
+            return;
+        }
+
+        $postModel->update($post['id'], $title, $gigType, (float)$budget, $description);
+
+        header("Location: " . BASE_URL . "index.php?url=company");
+        exit;
+    }
+
+    // Deletes the post
+    public function delete($postId = 0)
+    {
+        $companyId = 2; // temporary: TechCo
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            die("Invalid request.");
+        }
+
+        $postModel = new Post();
+        $post = $postModel->getById((int)$postId);
+        if (!$post || $post['company_id'] != $companyId) {
+            die("Post not found.");
+        }
+
+        $postModel->delete($post['id']);
+
+        header("Location: " . BASE_URL . "index.php?url=company");
+        exit;
+    }
 }

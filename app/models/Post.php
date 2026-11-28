@@ -39,4 +39,19 @@ class Post
         $stmt->bind_param("i", $id);
         return $stmt->execute();
     }
+        public function update($id, $title, $gigType, $budget, $description)
+    {
+        $stmt = $this->db->prepare(
+            "UPDATE posts SET title = ?, gig_type = ?, budget = ?, description = ? WHERE id = ?"
+        );
+        $stmt->bind_param("ssdsi", $title, $gigType, $budget, $description, $id);
+        return $stmt->execute();
+    }
+
+    public function delete($id)
+    {
+        $stmt = $this->db->prepare("DELETE FROM posts WHERE id = ?");
+        $stmt->bind_param("i", $id);
+        return $stmt->execute();
+    }
 }

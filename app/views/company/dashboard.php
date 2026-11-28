@@ -31,8 +31,13 @@
                         <td><?= htmlspecialchars($post['gig_type']) ?></td>
                         <td><?= htmlspecialchars($post['budget']) ?></td>
                         <td><?= htmlspecialchars($post['status']) ?></td>
-                                                <td>
+                        <td>
                             <a href="<?= BASE_URL ?>index.php?url=company/proposals/<?= $post['id'] ?>" class="btn btn-sm btn-outline-primary">View proposals</a>
+                            <a href="<?= BASE_URL ?>index.php?url=company/edit/<?= $post['id'] ?>" class="btn btn-sm btn-outline-secondary">Edit</a>
+                            <form method="POST" action="<?= BASE_URL ?>index.php?url=company/delete/<?= $post['id'] ?>" class="d-inline"
+                                  onsubmit="return confirm('Delete this post?');">
+                                <button type="submit" class="btn btn-sm btn-outline-danger">Delete</button>
+                            </form>
                         </td>
                     </tr>
                 <?php endforeach; ?>
