@@ -7,5 +7,32 @@
 <body class="container mt-4">
     <h1>Welcome <?= htmlspecialchars($company['company_name']) ?></h1>
     <p>Email: <?= htmlspecialchars($company['email']) ?></p>
+
+    <h3 class="mt-4">My Posts</h3>
+
+    <?php if (empty($posts)): ?>
+        <p>You have no posts yet.</p>
+    <?php else: ?>
+        <table class="table table-bordered">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Type</th>
+                    <th>Budget</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($posts as $post): ?>
+                    <tr>
+                        <td><?= htmlspecialchars($post['title']) ?></td>
+                        <td><?= htmlspecialchars($post['gig_type']) ?></td>
+                        <td><?= htmlspecialchars($post['budget']) ?></td>
+                        <td><?= htmlspecialchars($post['status']) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
+    <?php endif; ?>
 </body>
 </html>

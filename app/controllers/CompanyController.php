@@ -1,5 +1,6 @@
 <?php
 require_once "../app/models/User.php";
+require_once "../app/models/Post.php";
 
 class CompanyController extends Controller
 {
@@ -13,8 +14,14 @@ class CompanyController extends Controller
         $companyId = 2; // temporary: TechCo. Will be the logged-in user later.
 
         $userModel = new User();
-        $company = $userModel->getById($companyId);
+        $postModel = new Post();
 
-        $this->view("company/dashboard", ['company' => $company]);
+        $company = $userModel->getById($companyId);
+        $posts = $postModel->getByCompany($companyId);
+
+        $this->view("company/dashboard", [
+            'company' => $company,
+            'posts'   => $posts
+        ]);
     }
 }
