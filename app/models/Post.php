@@ -15,4 +15,13 @@ class Post
         $stmt->execute();
         return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
+        public function create($companyId, $title, $gigType, $budget, $description)
+    {
+        $stmt = $this->db->prepare(
+            "INSERT INTO posts (company_id, title, gig_type, budget, description, status)
+             VALUES (?, ?, ?, ?, ?, 'pending')"
+        );
+        $stmt->bind_param("issds", $companyId, $title, $gigType, $budget, $description);
+        return $stmt->execute();
+    }
 }

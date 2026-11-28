@@ -9,6 +9,7 @@
     <p>Email: <?= htmlspecialchars($company['email']) ?></p>
 
     <h3 class="mt-4">My Posts</h3>
+        <a href="<?= BASE_URL ?>index.php?url=company/create" class="btn btn-primary mb-3">+ Add Post</a>
 
     <?php if (empty($posts)): ?>
         <p>You have no posts yet.</p>
