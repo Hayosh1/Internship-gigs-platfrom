@@ -1,19 +1,11 @@
--- Remote Internship & Micro-Gig Platform
--- Database schema + sample data
--- Import this file into an EMPTY database in phpMyAdmin (database name: internship_db)
--- All sample accounts use the password: 123456
 
 SET NAMES utf8mb4;
 
--- Drop in this order so re-importing the file always works
 DROP TABLE IF EXISTS saved_posts;
 DROP TABLE IF EXISTS proposals;
 DROP TABLE IF EXISTS posts;
 DROP TABLE IF EXISTS users;
 
--- ------------------------------------------------------------
--- users: admin, company and candidate accounts (role column)
--- ------------------------------------------------------------
 CREATE TABLE users (
     id            INT AUTO_INCREMENT PRIMARY KEY,
     first_name    VARCHAR(50)  NOT NULL,
@@ -27,9 +19,6 @@ CREATE TABLE users (
     company_name  VARCHAR(100) NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ------------------------------------------------------------
--- posts: internship / gig posts created by companies
--- ------------------------------------------------------------
 CREATE TABLE posts (
     id          INT AUTO_INCREMENT PRIMARY KEY,
     company_id  INT NOT NULL,
@@ -42,9 +31,6 @@ CREATE TABLE posts (
     FOREIGN KEY (company_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ------------------------------------------------------------
--- proposals: candidates apply to a post
--- ------------------------------------------------------------
 CREATE TABLE proposals (
     id           INT AUTO_INCREMENT PRIMARY KEY,
     post_id      INT NOT NULL,
@@ -57,9 +43,6 @@ CREATE TABLE proposals (
     FOREIGN KEY (candidate_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ------------------------------------------------------------
--- saved_posts: posts a candidate saved (many-to-many)
--- ------------------------------------------------------------
 CREATE TABLE saved_posts (
     user_id INT NOT NULL,
     post_id INT NOT NULL,
@@ -68,9 +51,6 @@ CREATE TABLE saved_posts (
     FOREIGN KEY (post_id) REFERENCES posts(id) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
 
--- ------------------------------------------------------------
--- Sample data (password for every account is 123456, stored hashed)
--- ------------------------------------------------------------
 INSERT INTO users (id, first_name, last_name, email, phone, username, password, role, company_name) VALUES
 (1, 'Admin',   'User',  'admin@example.com',   '01000000001', 'admin',      '$2y$10$zFsR9yZhfnqCYB/XyMSOq.4IReP1fWCtKbzUsPH5tBoAwMN8JAzFe', 'admin',     NULL),
 (2, 'Sara',    'Ali',   'techco@example.com',  '01000000002', 'techco',     '$2y$10$zFsR9yZhfnqCYB/XyMSOq.4IReP1fWCtKbzUsPH5tBoAwMN8JAzFe', 'company',   'TechCo'),
