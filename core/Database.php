@@ -1,18 +1,36 @@
-<?php
+<?php 
+
 class Database
 {
     private static $instance = null;
-    private $connection;
+    private $conn;
 
+    private $host = "localhost";
+    private $username = "root";
+    private $password = "";
+	// Write database name here
+    private $dbname = "internship-db";
+
+
+    // Private constructor → prevent direct creation
     private function __construct()
     {
-        $this->connection = new mysqli("localhost", "root", "", "internship_db");
-        if ($this->connection->connect_error) {
-            die("Database connection failed: " . $this->connection->connect_error);
+        $this->conn = new mysqli(
+            $this->host,
+            $this->username,
+            $this->password,
+            $this->dbname
+        );
+
+        if ($this->conn->connect_error) {
+            die("Database Connection Failed: " . $this->conn->connect_error);
         }
-        $this->connection->set_charset("utf8mb4");
+
+        // Important for Arabic or UTF8 text
+        $this->conn->set_charset("utf8mb4");
     }
 
+    // Singleton static method → returns same instance always
     public static function getInstance()
     {
         if (self::$instance === null) {
@@ -21,8 +39,9 @@ class Database
         return self::$instance;
     }
 
+    // Getter for mysqli connection
     public function getConnection()
     {
-        return $this->connection;
+        return $this->conn;
     }
 }
