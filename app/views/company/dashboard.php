@@ -7,6 +7,7 @@
 <body class="container mt-4">
     <h1>Welcome <?= htmlspecialchars($company['company_name']) ?></h1>
     <p>Email: <?= htmlspecialchars($company['email']) ?></p>
+   <a href="<?= BASE_URL ?>index.php?url=company/profile" class="btn btn-outline-secondary">My Profile</a>
 
     <h3 class="mt-4">My Posts</h3>
         <a href="<?= BASE_URL ?>index.php?url=company/create" class="btn btn-primary mb-3">+ Add Post</a>

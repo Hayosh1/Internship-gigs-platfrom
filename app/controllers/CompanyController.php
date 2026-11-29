@@ -221,4 +221,101 @@ class CompanyController extends Controller
         header("Location: " . BASE_URL . "index.php?url=company");
         exit;
     }
+        // Profile page (shows the form with current data)
+    public function profile()
+    {
+        $companyId = 2; // temporary: TechCo
+
+        $company = (new User())->getById($companyId);
+        $this->view("company/profile", ['company' => $company, 'errors' => [], 'success' => false]);
+    }
+
+    // Saves the profile changes
+    public function updateProfile()
+    {
+        $companyId = 2; // temporary: TechCo
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            die("Invalid request.");
+        }
+
+        $userModel = new User();
+        $company = $userModel->getById($companyId);
+
+        $firstName   = trim($_POST['first_name'] ?? '');
+        $lastName    = trim($_POST['last_name'] ?? '');
+        $companyName = trim($_POST['company_name'] ?? '');
+        $email       = trim($_POST['email'] ?? '');
+        $phone       = trim($_POST['phone'] ?? '');
+
+        $errors = [];
+        if ($firstName === '' || $lastName === '') {
+            $errors[] = "First name and last name are required.";
+        }
+        if ($companyName === '') {
+            $errors[] = "Company name is required.";
+        }
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
+            $errors[] = "Enter a valid email.";
+        } elseif ($userModel->emailExists($email, $companyId)) {
+            $errors[] = "This email is already used by another account.";
+        }
+
+        // Show the typed values again
+        $company['first_name']   = $firstName;
+        $company['last_name']    = $lastName;
+        $company['company_name'] = $companyName;
+        $company['email']        = $email;
+        $company['phone']        = $phone;
+
+        if (!empty($errors)) {
+            $this->view("company/profile", ['company' => $company, 'errors' => $errors, 'success' => false]);
+            return;
+        }
+
+        $userModel->updateProfile($companyId, $firstName, $lastName, $email, $phone, $companyName);
+        $this->view("company/profile", ['company' => $company, 'errors' => [], 'success' => true]);
+    }
+
+    // Change password page
+    public function password()
+    {
+        $this->view("company/change_password", ['errors' => [], 'success' => false]);
+    }
+
+    // Saves the new password
+    public function updatePassword()
+    {
+        $companyId = 2; // temporary: TechCo
+
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            die("Invalid request.");
+        }
+
+        $userModel = new User();
+        $company = $userModel->getById($companyId);
+
+        $current = $_POST['current_password'] ?? '';
+        $new     = $_POST['new_password'] ?? '';
+        $confirm = $_POST['confirm_password'] ?? '';
+
+        $errors = [];
+        if (!password_verify($current, $company['password'])) {
+            $errors[] = "Current password is wrong.";
+        }
+        if (strlen($new) < 6) {
+            $errors[] = "New password must be at least 6 characters.";
+        }
+        if ($new !== $confirm) {
+            $errors[] = "New password and confirmation do not match.";
+        }
+
+        if (!empty($errors)) {
+            $this->view("company/change_password", ['errors' => $errors, 'success' => false]);
+            return;
+        }
+
+        $userModel->updatePassword($companyId, password_hash($new, PASSWORD_DEFAULT));
+        $this->view("company/change_password", ['errors' => [], 'success' => true]);
+    }
 }
