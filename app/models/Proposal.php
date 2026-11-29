@@ -23,7 +23,7 @@ class Proposal
         return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
 
-    public function getById($id)
+    public function getProposal($id)
     {
         $stmt = $this->db->prepare("SELECT * FROM proposals WHERE id = ?");
         $stmt->bind_param("i", $id);
@@ -31,7 +31,17 @@ class Proposal
         return $stmt->get_result()->fetch_assoc();
     }
 
-    public function updateStatus($id, $status)
+    public function accept($id)
+    {
+        return $this->setStatus($id, 'accepted');
+    }
+
+    public function reject($id)
+    {
+        return $this->setStatus($id, 'rejected');
+    }
+
+    private function setStatus($id, $status)
     {
         $stmt = $this->db->prepare("UPDATE proposals SET status = ? WHERE id = ?");
         $stmt->bind_param("si", $status, $id);

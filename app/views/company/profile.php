@@ -20,7 +20,16 @@
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= BASE_URL ?>index.php?url=company/updateProfile">
+    <?php if (!empty($company['profile_image'])): ?>
+        <img src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($company['profile_image']) ?>"
+             alt="Profile image" class="rounded mb-3" style="width:120px;height:120px;object-fit:cover;">
+    <?php endif; ?>
+
+    <form method="POST" enctype="multipart/form-data" action="<?= BASE_URL ?>index.php?url=company/editProfile">
+        <div class="mb-3">
+            <label class="form-label">Profile image (jpg, png, gif or webp, max 2 MB)</label>
+            <input type="file" name="profile_image" class="form-control" accept="image/*">
+        </div>
         <div class="mb-3">
             <label class="form-label">Company name</label>
             <input type="text" name="company_name" class="form-control"
@@ -48,7 +57,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary">Save profile</button>
-        <a href="<?= BASE_URL ?>index.php?url=company/password" class="btn btn-outline-secondary">Change password</a>
+        <a href="<?= BASE_URL ?>index.php?url=company/changePasswordForm" class="btn btn-outline-secondary">Change password</a>
     </form>
 </body>
 </html>

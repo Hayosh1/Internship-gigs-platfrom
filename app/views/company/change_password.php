@@ -5,7 +5,7 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
 </head>
 <body class="container mt-4">
-    <a href="<?= BASE_URL ?>index.php?url=company/profile">&larr; Back to profile</a>
+    <a href="<?= BASE_URL ?>index.php?url=company/viewProfile">&larr; Back to profile</a>
     <h1 class="mt-3">Change Password</h1>
 
     <?php if ($success): ?>
@@ -20,7 +20,7 @@
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= BASE_URL ?>index.php?url=company/updatePassword">
+    <form method="POST" action="<?= BASE_URL ?>index.php?url=company/changePassword">
         <div class="mb-3">
             <label class="form-label">Current password</label>
             <input type="password" name="current_password" class="form-control">

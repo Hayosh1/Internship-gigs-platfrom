@@ -15,7 +15,7 @@
         </div>
     <?php endif; ?>
 
-    <form method="POST" action="<?= BASE_URL ?>index.php?url=company/update/<?= $post['id'] ?>">
+    <form method="POST" action="<?= BASE_URL ?>index.php?url=company/editPost/<?= $post['id'] ?>">
         <div class="mb-3">
             <label class="form-label">Title</label>
             <input type="text" name="title" class="form-control"
@@ -42,7 +42,7 @@
         </div>
 
         <button type="submit" class="btn btn-primary">Save changes</button>
-        <a href="<?= BASE_URL ?>index.php?url=company" class="btn btn-secondary">Cancel</a>
+        <a href="<?= BASE_URL ?>index.php?url=company/viewPosts" class="btn btn-secondary">Cancel</a>
     </form>
 </body>
 </html>

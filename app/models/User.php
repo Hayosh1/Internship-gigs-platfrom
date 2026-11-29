@@ -13,19 +13,23 @@ class User
         $result = $this->db->query("SELECT * FROM users ORDER BY id DESC");
         return $result->fetch_all(MYSQLI_ASSOC);
     }
-        public function getById($id)
+
+    public function getById($id)
     {
         $stmt = $this->db->prepare("SELECT * FROM users WHERE id = ?");
         $stmt->bind_param("i", $id);
         $stmt->execute();
         return $stmt->get_result()->fetch_assoc();
     }
-        public function updateProfile($id, $firstName, $lastName, $email, $phone, $companyName)
+
+    public function updateProfile($id, $firstName, $lastName, $email, $phone, $companyName, $profileImage)
     {
         $stmt = $this->db->prepare(
-            "UPDATE users SET first_name = ?, last_name = ?, email = ?, phone = ?, company_name = ? WHERE id = ?"
+            "UPDATE users
+             SET first_name = ?, last_name = ?, email = ?, phone = ?, company_name = ?, profile_image = ?
+             WHERE id = ?"
         );
-        $stmt->bind_param("sssssi", $firstName, $lastName, $email, $phone, $companyName, $id);
+        $stmt->bind_param("ssssssi", $firstName, $lastName, $email, $phone, $companyName, $profileImage, $id);
         return $stmt->execute();
     }
 

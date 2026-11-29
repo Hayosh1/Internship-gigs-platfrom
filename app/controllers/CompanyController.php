@@ -3,41 +3,68 @@ require_once "../app/models/User.php";
 require_once "../app/models/Post.php";
 require_once "../app/models/Proposal.php";
 
+// Method names follow the Company class in the class diagram.
 class CompanyController extends Controller
 {
+    // TEMPORARY: until login is ready we pretend TechCo (user id 2) is logged in.
+    // When login exists, replace this value with the logged-in user's id.
+    private $companyId = 2;
+
     public function index()
     {
-        $this->dashboard();
+        $this->viewDashboard();
     }
 
-    public function dashboard()
+    /* ---------- viewDashboard() ---------- */
+
+    public function viewDashboard()
     {
-        $companyId = 2; // temporary: TechCo. Will be the logged-in user later.
+        $company = (new User())->getById($this->companyId);
+        $posts = (new Post())->getByCompany($this->companyId);
 
-        $userModel = new User();
-        $postModel = new Post();
+        $stats = ['total' => count($posts), 'pending' => 0, 'approved' => 0,
+                  'rejected' => 0, 'closed' => 0, 'proposals' => 0];
+        foreach ($posts as $post) {
+            $stats[$post['status']]++;
+            $stats['proposals'] += (int)$post['proposal_count'];
+        }
 
-        $company = $userModel->getById($companyId);
-        $posts = $postModel->getByCompany($companyId);
-
-        $this->view("company/dashboard", [
-            'company' => $company,
-            'posts'   => $posts
-        ]);
+        $this->view("company/dashboard", ['company' => $company, 'stats' => $stats]);
     }
-        // Shows the empty form
-    public function create()
+
+    /* ---------- viewPosts() and searchPosts(keyword) ---------- */
+
+    public function viewPosts()
+    {
+        $posts = (new Post())->getByCompany($this->companyId);
+        $this->view("company/posts", ['posts' => $posts, 'keyword' => '']);
+    }
+
+    public function searchPosts($keyword = '')
+    {
+        $keyword = trim($_GET['keyword'] ?? $keyword);
+
+        $postModel = new Post();
+        $posts = ($keyword === '')
+            ? $postModel->getByCompany($this->companyId)
+            : $postModel->searchByCompany($this->companyId, $keyword);
+
+        $this->view("company/posts", ['posts' => $posts, 'keyword' => $keyword]);
+    }
+
+    /* ---------- addInternshipPost(post) ---------- */
+
+    // Shows the empty form
+    public function addPostForm()
     {
         $this->view("company/add_post", ['errors' => [], 'old' => []]);
     }
 
-    // Receives the form and saves the post
-    public function store()
+    // Receives the form and saves the post as pending
+    public function addInternshipPost()
     {
-        $companyId = 2; // temporary: TechCo
-
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            header("Location: " . BASE_URL . "index.php?url=company/create");
+            header("Location: " . BASE_URL . "index.php?url=company/addPostForm");
             exit;
         }
 
@@ -46,144 +73,47 @@ class CompanyController extends Controller
         $budget      = $_POST['budget'] ?? '';
         $description = trim($_POST['description'] ?? '');
 
-        $errors = [];
-        if ($title === '') {
-            $errors[] = "Title is required.";
-        }
-        if (!in_array($gigType, ['fixed', 'hourly'])) {
-            $errors[] = "Choose a gig type.";
-        }
-        if (!is_numeric($budget) || $budget <= 0) {
-            $errors[] = "Budget must be a number greater than 0.";
-        }
-        if ($description === '') {
-            $errors[] = "Description is required.";
-        }
+        $errors = $this->validatePost($title, $gigType, $budget, $description);
 
         if (!empty($errors)) {
             $this->view("company/add_post", ['errors' => $errors, 'old' => $_POST]);
             return;
         }
 
-        $postModel = new Post();
-        $postModel->create($companyId, $title, $gigType, (float)$budget, $description);
+        (new Post())->create($this->companyId, $title, $gigType, (float)$budget, $description);
 
-        header("Location: " . BASE_URL . "index.php?url=company");
+        header("Location: " . BASE_URL . "index.php?url=company/viewPosts");
         exit;
     }
-        // Shows the proposals of one post
-    public function proposals($postId = 0)
-    {
-        $companyId = 2; // temporary: TechCo
 
+    /* ---------- editPost(postId) ---------- */
+
+    // Shows the form filled with the post's current data
+    public function editPostForm($postId = 0)
+    {
         $post = (new Post())->getById((int)$postId);
-
-        // A company may only see proposals of its own posts
-        if (!$post || $post['company_id'] != $companyId) {
-            die("Post not found.");
-        }
-
-        $proposals = (new Proposal())->getByPost($post['id']);
-
-        $this->view("company/proposals", ['post' => $post, 'proposals' => $proposals]);
-    }
-
-    // Accept: proposal becomes accepted and the post is closed
-    public function accept($proposalId = 0)
-    {
-        $companyId = 2; // temporary: TechCo
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            die("Invalid request.");
-        }
-
-        $proposalModel = new Proposal();
-        $postModel = new Post();
-
-        $proposal = $proposalModel->getById((int)$proposalId);
-        $post = $proposal ? $postModel->getById($proposal['post_id']) : null;
-
-        if (!$post || $post['company_id'] != $companyId) {
-            die("Proposal not found.");
-        }
-
-        $proposalModel->updateStatus($proposal['id'], 'accepted');
-        $postModel->close($post['id']);
-
-        header("Location: " . BASE_URL . "index.php?url=company");
-        exit;
-    }
-
-    // Reject: only the proposal changes
-    public function reject($proposalId = 0)
-    {
-        $companyId = 2; // temporary: TechCo
-
-        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-            die("Invalid request.");
-        }
-
-        $proposalModel = new Proposal();
-        $postModel = new Post();
-
-        $proposal = $proposalModel->getById((int)$proposalId);
-        $post = $proposal ? $postModel->getById($proposal['post_id']) : null;
-
-        if (!$post || $post['company_id'] != $companyId) {
-            die("Proposal not found.");
-        }
-
-        $proposalModel->updateStatus($proposal['id'], 'rejected');
-
-        header("Location: " . BASE_URL . "index.php?url=company/proposals/" . $post['id']);
-        exit;
-    }
-        // Shows the form filled with the post's current data
-    public function edit($postId = 0)
-    {
-        $companyId = 2; // temporary: TechCo
-
-        $post = (new Post())->getById((int)$postId);
-        if (!$post || $post['company_id'] != $companyId) {
-            die("Post not found.");
-        }
+        $this->checkOwner($post);
 
         $this->view("company/edit_post", ['post' => $post, 'errors' => []]);
     }
 
     // Saves the changes
-    public function update($postId = 0)
+    public function editPost($postId = 0)
     {
-        $companyId = 2; // temporary: TechCo
-
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             die("Invalid request.");
         }
 
         $postModel = new Post();
         $post = $postModel->getById((int)$postId);
-        if (!$post || $post['company_id'] != $companyId) {
-            die("Post not found.");
-        }
+        $this->checkOwner($post);
 
         $title       = trim($_POST['title'] ?? '');
         $gigType     = $_POST['gig_type'] ?? '';
         $budget      = $_POST['budget'] ?? '';
         $description = trim($_POST['description'] ?? '');
 
-        $errors = [];
-        if ($title === '') {
-            $errors[] = "Title is required.";
-        }
-        if (!in_array($gigType, ['fixed', 'hourly'])) {
-            $errors[] = "Choose a gig type.";
-        }
-        if (!is_numeric($budget) || $budget <= 0) {
-            $errors[] = "Budget must be a number greater than 0.";
-        }
-        if ($description === '') {
-            $errors[] = "Description is required.";
-        }
+        $errors = $this->validatePost($title, $gigType, $budget, $description);
 
         if (!empty($errors)) {
             // show the form again with what the user typed
@@ -197,50 +127,84 @@ class CompanyController extends Controller
 
         $postModel->update($post['id'], $title, $gigType, (float)$budget, $description);
 
-        header("Location: " . BASE_URL . "index.php?url=company");
+        header("Location: " . BASE_URL . "index.php?url=company/viewPosts");
         exit;
     }
 
-    // Deletes the post
-    public function delete($postId = 0)
-    {
-        $companyId = 2; // temporary: TechCo
+    /* ---------- deletePost(postId) ---------- */
 
+    public function deletePost($postId = 0)
+    {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             die("Invalid request.");
         }
 
         $postModel = new Post();
         $post = $postModel->getById((int)$postId);
-        if (!$post || $post['company_id'] != $companyId) {
-            die("Post not found.");
-        }
+        $this->checkOwner($post);
 
         $postModel->delete($post['id']);
 
-        header("Location: " . BASE_URL . "index.php?url=company");
+        header("Location: " . BASE_URL . "index.php?url=company/viewPosts");
         exit;
     }
-        // Profile page (shows the form with current data)
-    public function profile()
-    {
-        $companyId = 2; // temporary: TechCo
 
-        $company = (new User())->getById($companyId);
+    /* ---------- viewCandidateProposals(id) ---------- */
+
+    // Shows the proposals of one post
+    public function viewCandidateProposals($postId = 0)
+    {
+        $post = (new Post())->getById((int)$postId);
+        $this->checkOwner($post);
+
+        $proposals = (new Proposal())->getByPost($post['id']);
+
+        $this->view("company/proposals", ['post' => $post, 'proposals' => $proposals]);
+    }
+
+    /* ---------- acceptProposal(id) ---------- */
+
+    // The proposal becomes accepted and the post is removed from the wall
+    public function acceptProposal($proposalId = 0)
+    {
+        list($proposal, $post) = $this->loadOwnedProposal($proposalId);
+
+        (new Proposal())->accept($proposal['id']);
+        (new Post())->removeFromWall($post['id']);
+
+        header("Location: " . BASE_URL . "index.php?url=company/viewCandidateProposals/" . $post['id']);
+        exit;
+    }
+
+    /* ---------- rejectProposal(id) ---------- */
+
+    // Only the proposal changes
+    public function rejectProposal($proposalId = 0)
+    {
+        list($proposal, $post) = $this->loadOwnedProposal($proposalId);
+
+        (new Proposal())->reject($proposal['id']);
+
+        header("Location: " . BASE_URL . "index.php?url=company/viewCandidateProposals/" . $post['id']);
+        exit;
+    }
+
+    /* ---------- viewProfile() and editProfile() ---------- */
+
+    public function viewProfile()
+    {
+        $company = (new User())->getById($this->companyId);
         $this->view("company/profile", ['company' => $company, 'errors' => [], 'success' => false]);
     }
 
-    // Saves the profile changes
-    public function updateProfile()
+    public function editProfile()
     {
-        $companyId = 2; // temporary: TechCo
-
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             die("Invalid request.");
         }
 
         $userModel = new User();
-        $company = $userModel->getById($companyId);
+        $company = $userModel->getById($this->companyId);
 
         $firstName   = trim($_POST['first_name'] ?? '');
         $lastName    = trim($_POST['last_name'] ?? '');
@@ -257,11 +221,31 @@ class CompanyController extends Controller
         }
         if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
             $errors[] = "Enter a valid email.";
-        } elseif ($userModel->emailExists($email, $companyId)) {
+        } elseif ($userModel->emailExists($email, $this->companyId)) {
             $errors[] = "This email is already used by another account.";
         }
 
-        // Show the typed values again
+        // Optional profile image
+        $file = $_FILES['profile_image'] ?? null;
+        $newExt = null;
+        if ($file && $file['error'] !== UPLOAD_ERR_NO_FILE) {
+            $ext = strtolower(pathinfo($file['name'], PATHINFO_EXTENSION));
+            if ($file['error'] !== UPLOAD_ERR_OK) {
+                $errors[] = "The image could not be uploaded.";
+            } elseif (!in_array($ext, ['jpg', 'jpeg', 'png', 'gif', 'webp'])) {
+                $errors[] = "The image must be jpg, png, gif or webp.";
+            } elseif ($file['size'] > 2 * 1024 * 1024) {
+                $errors[] = "The image must be smaller than 2 MB.";
+            } elseif (@getimagesize($file['tmp_name']) === false) {
+                $errors[] = "The file is not a valid image.";
+            } else {
+                $newExt = $ext;
+            }
+        }
+
+        $imageName = $company['profile_image'];
+
+        // show the typed values again
         $company['first_name']   = $firstName;
         $company['last_name']    = $lastName;
         $company['company_name'] = $companyName;
@@ -273,27 +257,38 @@ class CompanyController extends Controller
             return;
         }
 
-        $userModel->updateProfile($companyId, $firstName, $lastName, $email, $phone, $companyName);
+        if ($newExt !== null) {
+            $dir = dirname(__DIR__, 2) . '/public/assets/img/';
+            if (!is_dir($dir)) {
+                mkdir($dir, 0777, true);
+            }
+            $newName = 'company_' . $this->companyId . '_' . time() . '.' . $newExt;
+            if (move_uploaded_file($file['tmp_name'], $dir . $newName)) {
+                $imageName = $newName;
+            }
+        }
+
+        $userModel->updateProfile($this->companyId, $firstName, $lastName, $email, $phone, $companyName, $imageName);
+        $company['profile_image'] = $imageName;
+
         $this->view("company/profile", ['company' => $company, 'errors' => [], 'success' => true]);
     }
 
-    // Change password page
-    public function password()
+    /* ---------- changePassword() ---------- */
+
+    public function changePasswordForm()
     {
         $this->view("company/change_password", ['errors' => [], 'success' => false]);
     }
 
-    // Saves the new password
-    public function updatePassword()
+    public function changePassword()
     {
-        $companyId = 2; // temporary: TechCo
-
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
             die("Invalid request.");
         }
 
         $userModel = new User();
-        $company = $userModel->getById($companyId);
+        $company = $userModel->getById($this->companyId);
 
         $current = $_POST['current_password'] ?? '';
         $new     = $_POST['new_password'] ?? '';
@@ -315,7 +310,59 @@ class CompanyController extends Controller
             return;
         }
 
-        $userModel->updatePassword($companyId, password_hash($new, PASSWORD_DEFAULT));
+        $userModel->updatePassword($this->companyId, password_hash($new, PASSWORD_DEFAULT));
         $this->view("company/change_password", ['errors' => [], 'success' => true]);
+    }
+
+    /* ---------- Private helpers (not in the class diagram) ---------- */
+
+    // A company may only touch its own posts
+    private function checkOwner($post)
+    {
+        if (!$post || $post['company_id'] != $this->companyId) {
+            die("Not allowed.");
+        }
+    }
+
+    // Finds a proposal, makes sure it belongs to one of this company's posts
+    // and that it can still be answered
+    private function loadOwnedProposal($proposalId)
+    {
+        if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
+            die("Invalid request.");
+        }
+
+        $proposal = (new Proposal())->getProposal((int)$proposalId);
+        if (!$proposal) {
+            die("Proposal not found.");
+        }
+
+        $post = (new Post())->getById($proposal['post_id']);
+        $this->checkOwner($post);
+
+        if ($proposal['status'] !== 'pending' || $post['status'] !== 'approved') {
+            die("This proposal can no longer be changed.");
+        }
+
+        return [$proposal, $post];
+    }
+
+    // Returns a list of error messages (empty list = valid)
+    private function validatePost($title, $gigType, $budget, $description)
+    {
+        $errors = [];
+        if ($title === '') {
+            $errors[] = "Title is required.";
+        }
+        if (!in_array($gigType, ['fixed', 'hourly'])) {
+            $errors[] = "Choose a gig type.";
+        }
+        if (!is_numeric($budget) || $budget <= 0) {
+            $errors[] = "Budget must be a number greater than 0.";
+        }
+        if ($description === '') {
+            $errors[] = "Description is required.";
+        }
+        return $errors;
     }
 }
