@@ -6,9 +6,13 @@ require_once "../app/models/Proposal.php";
 // Method names follow the Company class in the class diagram.
 class CompanyController extends Controller
 {
-    // TEMPORARY: until login is ready we pretend TechCo (user id 2) is logged in.
-    // When login exists, replace this value with the logged-in user's id.
-    private $companyId = 2;
+    private $companyId;
+
+    public function __construct()
+    {
+        $this->requireRole('company');
+        $this->companyId = $_SESSION['user_id'];
+    }
 
     public function index()
     {

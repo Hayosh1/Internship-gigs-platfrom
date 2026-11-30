@@ -92,4 +92,35 @@ class Post
     {
         return $this->updateStatus($id, 'closed');
     }
+	public function getApproved($keyword = '', $date = '')
+    {
+        $sql = "SELECT posts.*, users.company_name,
+                       (SELECT COUNT(*) FROM proposals WHERE proposals.post_id = posts.id) AS proposal_count
+                FROM posts
+                JOIN users ON users.id = posts.company_id
+                WHERE posts.status = 'approved'";
+        $types = "";
+        $params = [];
+
+        if ($keyword !== '') {
+            $sql .= " AND (posts.title LIKE ? OR users.company_name LIKE ?)";
+            $types .= "ss";
+            $params[] = "%$keyword%";
+            $params[] = "%$keyword%";
+        }
+
+        if ($date !== '') {
+            $sql .= " AND DATE(posts.created_at) = ?";
+            $types .= "s";
+            $params[] = $date;
+        }
+		$sql .= " ORDER BY posts.created_at DESC";
+
+        $stmt = $this->db->prepare($sql);
+        if ($params) {
+            $stmt->bind_param($types, ...$params);
+        }
+        $stmt->execute();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
 }

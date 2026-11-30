@@ -8,7 +8,7 @@ class Proposal
         $this->db = Database::getInstance()->getConnection();
     }
 
-    // All proposals of one post, with the candidate's name and email
+    
     public function getByPost($postId)
     {
         $stmt = $this->db->prepare(
@@ -45,6 +45,22 @@ class Proposal
     {
         $stmt = $this->db->prepare("UPDATE proposals SET status = ? WHERE id = ?");
         $stmt->bind_param("si", $status, $id);
+        return $stmt->execute();
+    }
+	    
+    public function exists($postId, $candidateId)
+    {
+        $stmt = $this->db->prepare("SELECT id FROM proposals WHERE post_id = ? AND candidate_id = ?");
+        $stmt->bind_param("ii", $postId, $candidateId);
+        $stmt->execute();
+        return $stmt->get_result()->num_rows > 0;
+    }
+
+    
+    public function create($postId, $candidateId, $message)
+    {
+        $stmt = $this->db->prepare("INSERT INTO proposals (post_id, candidate_id, message) VALUES (?, ?, ?)");
+        $stmt->bind_param("iis", $postId, $candidateId, $message);
         return $stmt->execute();
     }
 }
