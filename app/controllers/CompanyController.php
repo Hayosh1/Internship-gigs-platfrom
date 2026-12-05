@@ -3,19 +3,21 @@ require_once "../app/models/User.php";
 require_once "../app/models/Post.php";
 require_once "../app/models/Proposal.php";
 
-// Method names follow the Company class in the class diagram.
 class CompanyController extends Controller
 {
-    // TEMPORARY: until login is ready we pretend TechCo (user id 2) is logged in.
-    // When login exists, replace this value with the logged-in user's id.
-    private $companyId = 2;
+    private $companyId;
+
+    public function __construct()
+    {
+        $this->requireRole('company');
+        $this->companyId = $_SESSION['user_id'];
+    }
 
     public function index()
     {
         $this->viewDashboard();
     }
 
-    /* ---------- viewDashboard() ---------- */
 
     public function viewDashboard()
     {
@@ -32,7 +34,6 @@ class CompanyController extends Controller
         $this->view("company/dashboard", ['company' => $company, 'stats' => $stats]);
     }
 
-    /* ---------- viewPosts() and searchPosts(keyword) ---------- */
 
     public function viewPosts()
     {
@@ -47,20 +48,17 @@ class CompanyController extends Controller
         $postModel = new Post();
         $posts = ($keyword === '')
             ? $postModel->getByCompany($this->companyId)
-            : $postModel->searchByCompany($this->companyId, $keyword);
+            : $postModel->search($keyword, '', $this->companyId);
 
         $this->view("company/posts", ['posts' => $posts, 'keyword' => $keyword]);
     }
 
-    /* ---------- addInternshipPost(post) ---------- */
 
-    // Shows the empty form
     public function addPostForm()
     {
         $this->view("company/add_post", ['errors' => [], 'old' => []]);
     }
 
-    // Receives the form and saves the post as pending
     public function addInternshipPost()
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -86,9 +84,7 @@ class CompanyController extends Controller
         exit;
     }
 
-    /* ---------- editPost(postId) ---------- */
 
-    // Shows the form filled with the post's current data
     public function editPostForm($postId = 0)
     {
         $post = (new Post())->getById((int)$postId);
@@ -97,7 +93,6 @@ class CompanyController extends Controller
         $this->view("company/edit_post", ['post' => $post, 'errors' => []]);
     }
 
-    // Saves the changes
     public function editPost($postId = 0)
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -116,7 +111,6 @@ class CompanyController extends Controller
         $errors = $this->validatePost($title, $gigType, $budget, $description);
 
         if (!empty($errors)) {
-            // show the form again with what the user typed
             $post['title']       = $title;
             $post['gig_type']    = $gigType;
             $post['budget']      = $budget;
@@ -131,7 +125,6 @@ class CompanyController extends Controller
         exit;
     }
 
-    /* ---------- deletePost(postId) ---------- */
 
     public function deletePost($postId = 0)
     {
@@ -149,9 +142,7 @@ class CompanyController extends Controller
         exit;
     }
 
-    /* ---------- viewCandidateProposals(id) ---------- */
 
-    // Shows the proposals of one post
     public function viewCandidateProposals($postId = 0)
     {
         $post = (new Post())->getById((int)$postId);
@@ -162,9 +153,7 @@ class CompanyController extends Controller
         $this->view("company/proposals", ['post' => $post, 'proposals' => $proposals]);
     }
 
-    /* ---------- acceptProposal(id) ---------- */
 
-    // The proposal becomes accepted and the post is removed from the wall
     public function acceptProposal($proposalId = 0)
     {
         list($proposal, $post) = $this->loadOwnedProposal($proposalId);
@@ -176,9 +165,7 @@ class CompanyController extends Controller
         exit;
     }
 
-    /* ---------- rejectProposal(id) ---------- */
 
-    // Only the proposal changes
     public function rejectProposal($proposalId = 0)
     {
         list($proposal, $post) = $this->loadOwnedProposal($proposalId);
@@ -189,7 +176,6 @@ class CompanyController extends Controller
         exit;
     }
 
-    /* ---------- viewProfile() and editProfile() ---------- */
 
     public function viewProfile()
     {
@@ -225,7 +211,6 @@ class CompanyController extends Controller
             $errors[] = "This email is already used by another account.";
         }
 
-        // Optional profile image
         $file = $_FILES['profile_image'] ?? null;
         $newExt = null;
         if ($file && $file['error'] !== UPLOAD_ERR_NO_FILE) {
@@ -245,7 +230,6 @@ class CompanyController extends Controller
 
         $imageName = $company['profile_image'];
 
-        // show the typed values again
         $company['first_name']   = $firstName;
         $company['last_name']    = $lastName;
         $company['company_name'] = $companyName;
@@ -274,7 +258,6 @@ class CompanyController extends Controller
         $this->view("company/profile", ['company' => $company, 'errors' => [], 'success' => true]);
     }
 
-    /* ---------- changePassword() ---------- */
 
     public function changePasswordForm()
     {
@@ -314,9 +297,7 @@ class CompanyController extends Controller
         $this->view("company/change_password", ['errors' => [], 'success' => true]);
     }
 
-    /* ---------- Private helpers (not in the class diagram) ---------- */
 
-    // A company may only touch its own posts
     private function checkOwner($post)
     {
         if (!$post || $post['company_id'] != $this->companyId) {
@@ -324,8 +305,6 @@ class CompanyController extends Controller
         }
     }
 
-    // Finds a proposal, makes sure it belongs to one of this company's posts
-    // and that it can still be answered
     private function loadOwnedProposal($proposalId)
     {
         if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
@@ -347,7 +326,6 @@ class CompanyController extends Controller
         return [$proposal, $post];
     }
 
-    // Returns a list of error messages (empty list = valid)
     private function validatePost($title, $gigType, $budget, $description)
     {
         $errors = [];

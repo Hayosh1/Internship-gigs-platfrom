@@ -3,8 +3,11 @@
 <head>
     <title>Company Dashboard</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4">
+    <div class="text-end mb-2"><a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger btn-sm">Logout</a></div>
+
     <div class="d-flex align-items-center mb-3">
         <?php if (!empty($company['profile_image'])): ?>
             <img src="<?= BASE_URL ?>assets/img/<?= htmlspecialchars($company['profile_image']) ?>"
@@ -44,5 +47,6 @@
             </div></div>
         </div>
     </div>
+    <script src="<?= BASE_URL ?>assets/js/main.js"></script>
 </body>
 </html>

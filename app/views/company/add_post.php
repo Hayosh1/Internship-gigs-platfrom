@@ -3,8 +3,11 @@
 <head>
     <title>Add Post</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4">
+    <div class="text-end mb-2"><a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger btn-sm">Logout</a></div>
+
     <h1>Add Internship / Gig Post</h1>
 
     <?php if (!empty($errors)): ?>
@@ -45,5 +48,6 @@
         <button type="submit" class="btn btn-primary">Submit for approval</button>
         <a href="<?= BASE_URL ?>index.php?url=company/viewPosts" class="btn btn-secondary">Cancel</a>
     </form>
+    <script src="<?= BASE_URL ?>assets/js/main.js"></script>
 </body>
 </html>

@@ -10,7 +10,6 @@ class App
     {
         $url = $this->parseUrl();
 
-        // Controller
         if (isset($url[0]) && file_exists("../app/controllers/" . ucfirst($url[0]) . "Controller.php")) {
             $this->controller = ucfirst($url[0]) . "Controller";
             unset($url[0]);
@@ -19,7 +18,6 @@ class App
         require_once "../app/controllers/{$this->controller}.php";
         $this->controller = new $this->controller;
 
-        // Method
         if (isset($url[1])) {
             if (method_exists($this->controller, $url[1])) {
                 $this->method = $url[1];
@@ -27,7 +25,6 @@ class App
             }
         }
 
-        // Params
         $this->params = $url ? array_values($url) : [];
 
         call_user_func_array([$this->controller, $this->method], $this->params);

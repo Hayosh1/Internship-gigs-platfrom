@@ -14,6 +14,20 @@ class User
         return $result->fetch_all(MYSQLI_ASSOC);
     }
 
+    public function searchUsers($keyword)
+    {
+        $like = "%" . $keyword . "%";
+        $stmt = $this->db->prepare(
+            "SELECT * FROM users
+             WHERE first_name LIKE ? OR last_name LIKE ? OR username LIKE ?
+                   OR email LIKE ? OR role LIKE ? OR company_name LIKE ?
+             ORDER BY id DESC"
+        );
+        $stmt->bind_param("ssssss", $like, $like, $like, $like, $like, $like);
+        $stmt->execute();
+        return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
+    }
+
     public function getById($id)
     {
         $stmt = $this->db->prepare("SELECT * FROM users WHERE id = ?");
@@ -33,7 +47,7 @@ class User
         return $stmt->execute();
     }
 
-    // True if another user already uses this email
+    
     public function emailExists($email, $exceptId)
     {
         $stmt = $this->db->prepare("SELECT id FROM users WHERE email = ? AND id != ?");
@@ -47,5 +61,73 @@ class User
         $stmt = $this->db->prepare("UPDATE users SET password = ? WHERE id = ?");
         $stmt->bind_param("si", $hash, $id);
         return $stmt->execute();
+		
     }
+	public function getByUsername($username)
+    {
+        $stmt = $this->db->prepare("SELECT * FROM users WHERE username = ?");
+        $stmt->bind_param("s", $username);
+        $stmt->execute();
+        return $stmt->get_result()->fetch_assoc();
+    }
+    
+    public function usernameExists($username)
+    {
+        $stmt = $this->db->prepare("SELECT id FROM users WHERE username = ?");
+        $stmt->bind_param("s", $username);
+        $stmt->execute();
+        return $stmt->get_result()->num_rows > 0;
+    }
+
+    
+    public function create($firstName, $lastName, $email, $phone, $username, $passwordHash, $role, $companyName, $profileImage = null)
+    {
+        $stmt = $this->db->prepare(
+            "INSERT INTO users (first_name, last_name, email, phone, username, password, role, company_name, profile_image)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        );
+        $stmt->bind_param("sssssssss", $firstName, $lastName, $email, $phone, $username, $passwordHash, $role, $companyName, $profileImage);
+        if (!$stmt->execute()) {
+            return false;
+        }
+        return $this->db->insert_id;
+    }
+
+
+public function updateRole($id, $role)
+
+{
+
+    $stmt = $this->db->prepare(
+
+        "UPDATE users SET role = ? WHERE id = ?"
+
+    );
+
+    $stmt->bind_param("si", $role, $id);
+
+    return $stmt->execute();
+
 }
+
+
+
+public function deleteUser($id)
+{
+    $stmt = $this->db->prepare(
+        "DELETE FROM users WHERE id = ?"
+    );
+
+    $stmt->bind_param("i", $id);
+
+    return $stmt->execute();
+}
+}
+
+
+
+
+
+
+
+

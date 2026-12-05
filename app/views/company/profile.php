@@ -3,8 +3,11 @@
 <head>
     <title>Company Profile</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
+    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4">
+    <div class="text-end mb-2"><a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger btn-sm">Logout</a></div>
+
     <a href="<?= BASE_URL ?>index.php?url=company">&larr; Back to dashboard</a>
     <h1 class="mt-3">Company Profile</h1>
 
@@ -35,6 +38,11 @@
             <input type="text" name="company_name" class="form-control"
                    value="<?= htmlspecialchars($company['company_name']) ?>">
         </div>
+		<div class="mb-3">
+    <label class="form-label">User Role</label>
+    <input type="text" class="form-control"
+           value="<?= htmlspecialchars($company['role']) ?>" readonly>
+</div>
         <div class="mb-3">
             <label class="form-label">First name</label>
             <input type="text" name="first_name" class="form-control"
@@ -59,5 +67,6 @@
         <button type="submit" class="btn btn-primary">Save profile</button>
         <a href="<?= BASE_URL ?>index.php?url=company/changePasswordForm" class="btn btn-outline-secondary">Change password</a>
     </form>
+    <script src="<?= BASE_URL ?>assets/js/main.js"></script>
 </body>
 </html>
