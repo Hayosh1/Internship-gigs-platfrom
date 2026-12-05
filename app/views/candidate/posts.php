@@ -3,7 +3,10 @@
 <head>
     <title>Internship &amp; Gig Posts</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
+<<<<<<< HEAD
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
+=======
+>>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
 </head>
 <body class="container mt-4">
 
@@ -48,7 +51,11 @@
             <div class="card-body">
                 <h5 class="card-title"><?= htmlspecialchars($post['title']) ?></h5>
                 <h6 class="card-subtitle mb-2 text-muted">
+<<<<<<< HEAD
                     <a href="<?= BASE_URL ?>index.php?url=home/viewCompany/<?= (int)$post['company_id'] ?>"><?= htmlspecialchars($post['company_name']) ?></a>
+=======
+                    <?= htmlspecialchars($post['company_name']) ?>
+>>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
                     &middot; <?= htmlspecialchars($post['gig_type']) ?>
                     &middot; Budget: <?= htmlspecialchars($post['budget']) ?>
                 </h6>
@@ -60,7 +67,11 @@
 				                               <div class="mt-3 d-flex gap-2">
                     <a href="<?= BASE_URL ?>index.php?url=candidate/proposalForm/<?= (int)$post['id'] ?>"
                        class="btn btn-sm btn-success">Apply</a>
+<<<<<<< HEAD
                     <form class="save-form" method="POST" action="<?= BASE_URL ?>index.php?url=candidate/savePost/<?= (int)$post['id'] ?>">
+=======
+                    <form method="POST" action="<?= BASE_URL ?>index.php?url=candidate/savePost/<?= (int)$post['id'] ?>">
+>>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
                         <button type="submit" class="btn btn-sm btn-outline-primary">Save</button>
                     </form>
                 </div>
@@ -68,6 +79,9 @@
         </div>
     <?php endforeach; ?>
 
+<<<<<<< HEAD
     <script src="<?= BASE_URL ?>assets/js/main.js"></script>
+=======
+>>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
 </body>
 </html>

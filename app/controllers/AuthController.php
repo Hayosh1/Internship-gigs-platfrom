@@ -90,6 +90,10 @@ class AuthController extends Controller
                 );
 
                 if ($newId) {
+<<<<<<< HEAD
+=======
+                    // log the new user in right away
+>>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
                     session_regenerate_id(true);
                     $_SESSION['user_id'] = $newId;
                     $_SESSION['role']    = $old['role'];
