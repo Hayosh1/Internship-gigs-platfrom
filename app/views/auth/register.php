@@ -3,10 +3,7 @@
 <head>
     <title>Sign Up</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
-<<<<<<< HEAD
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
-=======
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
 </head>
 <body class="bg-light">
     <div class="container mt-4 mb-4" style="max-width: 500px;">
@@ -80,9 +77,6 @@
         }
         toggleCompany();
     </script>
-<<<<<<< HEAD
     <script src="<?= BASE_URL ?>assets/js/main.js"></script>
-=======
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
 </body>
 </html>

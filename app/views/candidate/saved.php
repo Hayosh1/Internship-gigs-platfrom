@@ -3,10 +3,7 @@
 <head>
     <title>Saved Posts</title>
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
-<<<<<<< HEAD
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
-=======
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
 </head>
 <body class="container mt-4">
 
@@ -27,11 +24,7 @@
             <div class="card-body">
                 <h5 class="card-title"><?= htmlspecialchars($post['title']) ?></h5>
                 <h6 class="card-subtitle mb-2 text-muted">
-<<<<<<< HEAD
                     <a href="<?= BASE_URL ?>index.php?url=home/viewCompany/<?= (int)$post['company_id'] ?>"><?= htmlspecialchars($post['company_name']) ?></a>
-=======
-                    <?= htmlspecialchars($post['company_name']) ?>
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
                     &middot; <?= htmlspecialchars($post['gig_type']) ?>
                     &middot; Budget: <?= htmlspecialchars($post['budget']) ?>
                 </h6>
@@ -51,9 +44,6 @@
         </div>
     <?php endforeach; ?>
 
-<<<<<<< HEAD
     <script src="<?= BASE_URL ?>assets/js/main.js"></script>
-=======
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
 </body>
 </html>

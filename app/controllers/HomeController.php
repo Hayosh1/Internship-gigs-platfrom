@@ -1,16 +1,11 @@
 <?php
 require_once "../app/models/Post.php";
-<<<<<<< HEAD
 require_once "../app/models/User.php";
-=======
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
 
 class HomeController extends Controller
 {
-    
     public function index()
     {
-<<<<<<< HEAD
         $this->viewPublicPosts();
     }
 
@@ -70,17 +65,5 @@ class HomeController extends Controller
             $text .= $post['id'] . '|' . $post['title'] . '|' . $post['budget'] . '|' . $post['proposal_count'] . ';';
         }
         return md5($text);
-=======
-        $keyword = trim($_GET['keyword'] ?? '');
-        $date    = trim($_GET['date'] ?? '');
-
-        $posts = (new Post())->getApproved($keyword, $date);
-
-        $this->view("home/index", [
-            'posts'   => $posts,
-            'keyword' => $keyword,
-            'date'    => $date
-        ]);
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
     }
 }

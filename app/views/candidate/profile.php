@@ -2,7 +2,6 @@
 <html>
 <head>
     <title>My Profile</title>
-<<<<<<< HEAD
 	<div class="mb-3">
     <label class="form-label">User Role</label>
     <input type="text" class="form-control"
@@ -14,11 +13,6 @@
 <body class="container mt-4" style="max-width: 700px;">
     <div class="text-end mb-2"><a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger btn-sm">Logout</a></div>
 
-=======
-    <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
-</head>
-<body class="container mt-4" style="max-width: 700px;">
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
     <a href="<?= BASE_URL ?>index.php?url=candidate">&larr; Back to posts</a>
     <h1 class="mt-3">My Profile</h1>
 
@@ -67,9 +61,6 @@
 
         <button type="submit" class="btn btn-primary">Save profile</button>
     </form>
-<<<<<<< HEAD
     <script src="<?= BASE_URL ?>assets/js/main.js"></script>
-=======
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
 </body>
 </html>

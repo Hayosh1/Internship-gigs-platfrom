@@ -33,11 +33,7 @@ class CandidateController extends Controller
         $keyword = trim($_GET['keyword'] ?? '');
         $date    = trim($_GET['date'] ?? '');
 
-<<<<<<< HEAD
         $posts = (new Post())->search($keyword, $date);
-=======
-        $posts = (new Post())->getApproved($keyword, $date);
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
         $this->view("candidate/posts", ['posts' => $posts, 'keyword' => $keyword, 'date' => $date]);
     }
 
@@ -96,7 +92,6 @@ class CandidateController extends Controller
 
         if ($post && $post['status'] === 'approved' && $_SERVER['REQUEST_METHOD'] === 'POST') {
             (new SavedPost())->save($this->candidateId, $postId);
-<<<<<<< HEAD
 
             if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') {
                 header('Content-Type: application/json');
@@ -104,21 +99,16 @@ class CandidateController extends Controller
                 exit;
             }
 
-=======
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
             header("Location: " . BASE_URL . "index.php?url=candidate&saved=1");
             exit;
         }
 
-<<<<<<< HEAD
         if (($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'XMLHttpRequest') {
             header('Content-Type: application/json');
             echo json_encode(['success' => false]);
             exit;
         }
 
-=======
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
         header("Location: " . BASE_URL . "index.php?url=candidate");
         exit;
     }

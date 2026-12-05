@@ -130,7 +130,6 @@ class Post
         $stmt->execute();
         return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
     }
-<<<<<<< HEAD
 	public function getAllPosts()
 {
     $stmt = $this->db->prepare(
@@ -141,6 +140,4 @@ class Post
 
     return $stmt->get_result()->fetch_all(MYSQLI_ASSOC);
 }
-=======
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
 }

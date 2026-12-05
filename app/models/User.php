@@ -62,38 +62,6 @@ class User
         $stmt->bind_param("si", $hash, $id);
         return $stmt->execute();
 		
-<<<<<<< HEAD
-=======
-    }
-	public function getByUsername($username)
-    {
-        $stmt = $this->db->prepare("SELECT * FROM users WHERE username = ?");
-        $stmt->bind_param("s", $username);
-        $stmt->execute();
-        return $stmt->get_result()->fetch_assoc();
-    }
-    
-    public function usernameExists($username)
-    {
-        $stmt = $this->db->prepare("SELECT id FROM users WHERE username = ?");
-        $stmt->bind_param("s", $username);
-        $stmt->execute();
-        return $stmt->get_result()->num_rows > 0;
-    }
-
-    
-    public function create($firstName, $lastName, $email, $phone, $username, $passwordHash, $role, $companyName)
-    {
-        $stmt = $this->db->prepare(
-            "INSERT INTO users (first_name, last_name, email, phone, username, password, role, company_name)
-             VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-        );
-        $stmt->bind_param("ssssssss", $firstName, $lastName, $email, $phone, $username, $passwordHash, $role, $companyName);
-        if (!$stmt->execute()) {
-            return false;
-        }
-        return $this->db->insert_id;
->>>>>>> c5948b02f5ab742245608737eacc380e1f3a6add
     }
 	public function getByUsername($username)
     {
