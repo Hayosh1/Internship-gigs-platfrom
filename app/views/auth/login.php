@@ -5,7 +5,9 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
-<body class="bg-light">
+<body class="container mt-3">
+<?php require "../app/views/partials/navbar.php"; ?>
+
     <div class="container mt-5" style="max-width: 400px;">
         <div class="card shadow p-4">
             <h3 class="mb-3 text-center">Login</h3>

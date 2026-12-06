@@ -6,13 +6,8 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4">
+<?php require "../app/views/partials/navbar.php"; ?>
 
-    <div class="mb-3">
-        <a href="<?= BASE_URL ?>index.php?url=admin" class="btn btn-outline-primary btn-sm">Dashboard</a>
-        <a href="<?= BASE_URL ?>index.php?url=admin/users" class="btn btn-outline-primary btn-sm">Users</a>
-        <a href="<?= BASE_URL ?>index.php?url=admin/posts" class="btn btn-outline-primary btn-sm">Posts</a>
-        <a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger btn-sm">Logout</a>
-    </div>
 
 <h2>Edit User</h2>
 

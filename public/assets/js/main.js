@@ -1,5 +1,20 @@
 document.addEventListener("DOMContentLoaded", function () {
 
+    var toggle = document.querySelector(".nav-toggle");
+    if (toggle) {
+        toggle.addEventListener("click", function () {
+            document.querySelector(".nav-links").classList.toggle("open");
+        });
+    }
+
+    var statuses = ["pending", "approved", "rejected", "closed", "accepted"];
+    document.querySelectorAll("td").forEach(function (cell) {
+        var text = cell.textContent.trim().toLowerCase();
+        if (cell.children.length === 0 && statuses.indexOf(text) !== -1) {
+            cell.innerHTML = '<span class="status-badge status-' + text + '">' + text + "</span>";
+        }
+    });
+
     document.querySelectorAll(".alert-success").forEach(function (box) {
         setTimeout(function () {
             box.classList.add("fade-out");

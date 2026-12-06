@@ -6,15 +6,10 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4">
+<?php require "../app/views/partials/navbar.php"; ?>
 
-        <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="mb-0">Available Posts</h1>
-        <div>
-            <a href="<?= BASE_URL ?>index.php?url=candidate/viewProfile" class="btn btn-outline-secondary">My Profile</a>
-            <a href="<?= BASE_URL ?>index.php?url=candidate/viewSavedPosts" class="btn btn-outline-primary">Saved Posts</a>
-            <a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger">Logout</a>
-        </div>
-    </div>
+
+        <h1 class="page-title">Available Posts</h1>
        <?php if (isset($_GET['sent'])): ?>
         <div class="alert alert-success">Your proposal was sent.</div>
     <?php endif; ?>

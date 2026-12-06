@@ -7,24 +7,11 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4" data-wall-signature="<?= htmlspecialchars($signature ?? '') ?>" data-feed-url="<?= BASE_URL ?>index.php?url=home/feed">
+<?php require "../app/views/partials/navbar.php"; ?>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="mb-0">Internship &amp; Gig Wall</h1>
-        <div>
-            <?php if (isset($_SESSION['role'])): ?>
-                <a href="<?= BASE_URL ?>index.php?url=<?= htmlspecialchars($_SESSION['role']) ?>"
-                   class="btn btn-outline-primary">My Dashboard</a>
-
-                <a href="<?= BASE_URL ?>index.php?url=auth/logout"
-                   class="btn btn-outline-danger">Logout</a>
-            <?php else: ?>
-                <a href="<?= BASE_URL ?>index.php?url=auth/register"
-                   class="btn btn-outline-primary">Sign Up</a>
-
-                <a href="<?= BASE_URL ?>index.php?url=auth/login"
-                   class="btn btn-primary">Login</a>
-            <?php endif; ?>
-        </div>
+    <div class="hero">
+        <h1>Find your next internship or gig</h1>
+        <p>Remote opportunities from companies, all in one place.</p>
     </div>
 
     <form method="GET" action="<?= BASE_URL ?>index.php" class="row g-2 mb-4">

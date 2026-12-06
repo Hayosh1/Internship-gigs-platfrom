@@ -6,7 +6,8 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4">
-    <div class="text-end mb-2"><a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger btn-sm">Logout</a></div>
+<?php require "../app/views/partials/navbar.php"; ?>
+
 
     <a href="<?= BASE_URL ?>index.php?url=company/viewProfile">&larr; Back to profile</a>
     <h1 class="mt-3">Change Password</h1>

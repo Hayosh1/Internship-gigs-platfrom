@@ -11,7 +11,8 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4" style="max-width: 700px;">
-    <div class="text-end mb-2"><a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger btn-sm">Logout</a></div>
+<?php require "../app/views/partials/navbar.php"; ?>
+
 
     <a href="<?= BASE_URL ?>index.php?url=candidate">&larr; Back to posts</a>
     <h1 class="mt-3">My Profile</h1>

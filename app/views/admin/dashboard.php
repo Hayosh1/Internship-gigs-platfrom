@@ -8,9 +8,10 @@
 </head>
 
 <body class="container mt-5">
+<?php require "../app/views/partials/navbar.php"; ?>
 
-    <h1>Welcome Admin</h1>
-    <h2 class="mb-4">Admin Dashboard</h2>
+
+    <h1 class="page-title">Admin Dashboard</h1>
 
     <div class="row g-3">
 
@@ -42,11 +43,6 @@
         </div>
 
     </div>
-
-    <br>
-
-    <a href="<?= BASE_URL ?>index.php?url=auth/logout"
-       class="btn btn-outline-danger">Logout</a>
 
     <script src="<?= BASE_URL ?>assets/js/main.js"></script>
 </body>

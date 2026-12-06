@@ -6,7 +6,8 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4">
-    <div class="text-end mb-2"><a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger btn-sm">Logout</a></div>
+<?php require "../app/views/partials/navbar.php"; ?>
+
 
     <div class="d-flex align-items-center mb-3">
         <?php if (!empty($company['profile_image'])): ?>
@@ -17,12 +18,6 @@
             <h1 class="mb-0">Welcome <?= htmlspecialchars($company['company_name']) ?></h1>
             <div class="text-muted"><?= htmlspecialchars($company['email']) ?></div>
         </div>
-    </div>
-
-    <div class="mb-4">
-        <a href="<?= BASE_URL ?>index.php?url=company/viewPosts" class="btn btn-primary">My Posts</a>
-        <a href="<?= BASE_URL ?>index.php?url=company/addPostForm" class="btn btn-outline-primary">+ Add Post</a>
-        <a href="<?= BASE_URL ?>index.php?url=company/viewProfile" class="btn btn-outline-secondary">My Profile</a>
     </div>
 
     <div class="row g-3">

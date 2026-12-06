@@ -6,14 +6,10 @@
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4">
+<?php require "../app/views/partials/navbar.php"; ?>
 
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="mb-0">Saved Posts</h1>
-        <div>
-            <a href="<?= BASE_URL ?>index.php?url=candidate" class="btn btn-outline-primary">All Posts</a>
-            <a href="<?= BASE_URL ?>index.php?url=auth/logout" class="btn btn-outline-danger">Logout</a>
-        </div>
-    </div>
+
+    <h1 class="page-title">Saved Posts</h1>
 
     <?php if (empty($posts)): ?>
         <div class="alert alert-info">You have no saved posts yet.</div>
