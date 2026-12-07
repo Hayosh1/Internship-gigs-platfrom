@@ -2,17 +2,11 @@
 <html>
 <head>
     <title>My Profile</title>
-	<div class="mb-3">
-    <label class="form-label">User Role</label>
-    <input type="text" class="form-control"
-           value="<?= htmlspecialchars($user['role']) ?>" readonly>
-</div>
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/bootstrap.min.css">
     <link rel="stylesheet" href="<?= BASE_URL ?>assets/css/main.css">
 </head>
 <body class="container mt-4" style="max-width: 700px;">
 <?php require "../app/views/partials/navbar.php"; ?>
-
 
     <a href="<?= BASE_URL ?>index.php?url=candidate">&larr; Back to posts</a>
     <h1 class="mt-3">My Profile</h1>
@@ -58,6 +52,11 @@
             <label class="form-label">Phone</label>
             <input type="text" name="phone" class="form-control"
                    value="<?= htmlspecialchars($user['phone'] ?? '') ?>">
+        </div>
+        <div class="mb-3">
+            <label class="form-label">User Role</label>
+            <input type="text" class="form-control"
+                   value="<?= htmlspecialchars($user['role']) ?>" readonly>
         </div>
 
         <button type="submit" class="btn btn-primary">Save profile</button>
